@@ -33,7 +33,7 @@
   /* ================= Mode démo ================= */
   const CLE = "club-demo-v2";
   const Demo = {
-    mode: "demo", s: null, uid: "demo-president",
+    mode: "demo", s: null, uid: "demo-admin",
     sauver() { localStorage.setItem(CLE, JSON.stringify(Demo.s)); },
     async init() {
       const [mods, roles, sports, ex] = await Promise.all([json("modules.json"), json("roles.json"), json("sports.json"), json("exemple-club.json")]);
@@ -47,7 +47,15 @@
         formeDemo(e.collections.personnes || {});
         Demo.sauver();
       }
-      Demo.uid = localStorage.getItem(CLE + "-profil") || "demo-president";
+      // L'admin de la plateforme (LIMA) est aussi président du club d'exemple : tous les droits, caisse et cotisations comprises
+      const ex1 = Demo.s.clubs["as-exemple"];
+      if (ex1 && !ex1.membres["demo-admin"]) {
+        ex1.collections.personnes = ex1.collections.personnes || {};
+        ex1.collections.personnes["p-admin"] = ex1.collections.personnes["p-admin"] || { type: "supporter", prenom: "Admin", nom: "(toi)", statut: "actif", tel: "" };
+        ex1.membres["demo-admin"] = { nom: "Admin plateforme (toi)", role: "president", perimetre: ["*"], personneId: "p-admin", enfants: [], actif: true };
+        Demo.sauver();
+      }
+      Demo.uid = localStorage.getItem(CLE + "-profil") || "demo-admin";
     },
     reinitialiser() { localStorage.removeItem(CLE); localStorage.removeItem(CLE + "-profil"); location.reload(); },
     get compte() { return JSON.parse(localStorage.getItem(CLE + "-compte-" + Demo.uid) || "null") || { tel: "", complet: false }; },

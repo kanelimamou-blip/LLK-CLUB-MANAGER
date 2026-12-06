@@ -190,7 +190,7 @@
   }
   function barreDemo() {
     const ms = S.clubId && B.s.clubs[S.clubId] ? B.s.clubs[S.clubId].membres : B.s.clubs[P.clubParDefaut || "as-exemple"]?.membres || {};
-    const opts = [["visiteur", "Visiteur (vitrine)"], ...Object.entries(ms).map(([u, m]) => [u, m.nom]), ["demo-admin", "Admin plateforme (toi)"]];
+    const opts = [["visiteur", "Visiteur (vitrine)"], ["demo-admin", "Admin plateforme (toi)"], ...Object.entries(ms).filter(([u]) => u !== "demo-admin").map(([u, m]) => [u, m.nom])];
     return `<div class="demo">Démo — voir l'appli comme :
       <select id="profil-demo">${opts.map(([u, n]) => `<option value="${u}" ${u === B.uid ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
       <button class="lien" id="reset-demo">Remettre à zéro</button></div>`;
